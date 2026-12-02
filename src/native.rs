@@ -221,6 +221,9 @@ impl From<ProtocolError> for crate::error::ProtocolError {
             ProtocolError::MissingSecWebSocketKey => {
                 crate::error::ProtocolError::MissingSecWebSocketKey
             }
+            ProtocolError::InvalidSecWebSocketKey => {
+                crate::error::ProtocolError::InvalidSecWebSocketKey
+            }
             ProtocolError::SecWebSocketAcceptKeyMismatch => {
                 crate::error::ProtocolError::SecWebSocketAcceptKeyMismatch
             }
