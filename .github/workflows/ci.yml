@@ -71,7 +71,7 @@ jobs:
       - uses: actions-rs/cargo@v1
         with:
           command: check
-          args: --tests
+          args: --tests --target wasm32-unknown-unknown
 
 
   test:
