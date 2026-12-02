@@ -19,31 +19,16 @@ jobs:
           sudo dpkg -i libssl-dev_1.1.1f-1ubuntu2.24_amd64.deb
           sudo dpkg -i --force-confnew openssl_1.1.1f-1ubuntu2.24_amd64.deb
       - uses: actions/checkout@v2
-      - uses: actions-rs/toolchain@v1
-        with:
-          profile: minimal
-          toolchain: nightly
-          override: true
-      - uses: actions-rs/cargo@v1
-        with:
-          command: update
-          args: -Z minimal-versions
-      - uses: actions-rs/cargo@v1
-        with:
-          command: check
-          args: --tests
-      - uses: actions-rs/cargo@v1
-        with:
-          command: check
-          args: --features native-tls
-      - uses: actions-rs/cargo@v1
-        with:
-          command: check
-          args: --features rustls-tls-native-roots
-      - uses: actions-rs/cargo@v1
-        with:
-          command: check
-          args: --features rustls-tls-webpki-roots
+      - name: Install Rust toolchains
+        run: rustup toolchain install nightly 1.85.0 --profile minimal
+      - name: Resolve minimum dependency versions
+        run: cargo +nightly generate-lockfile -Z minimal-versions
+      - name: Check minimum versions on Rust 1.85
+        run: |
+          cargo +1.85.0 check --locked --tests
+          cargo +1.85.0 check --locked --features native-tls
+          cargo +1.85.0 check --locked --features rustls-tls-native-roots
+          cargo +1.85.0 check --locked --features rustls-tls-webpki-roots
 
   check_native:
     name: Check Native
@@ -86,7 +71,7 @@ jobs:
       - uses: actions-rs/cargo@v1
         with:
           command: check
-          args: --tests
+          args: --tests --target wasm32-unknown-unknown
 
 
   test:
