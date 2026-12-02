@@ -26,9 +26,13 @@ pub struct WebSocketStream {
 
 impl WebSocketStream {
     async fn new_with_protocols(url: &str, protocols: &[&str]) -> crate::Result<Self> {
-        // Can be added as protocol values in multiple headers,
-        // or as comma separate values added to a single header
-        match web_sys::WebSocket::new_with_str(url, &protocols.join(", ")) {
+        // The browser's constructor takes the subprotocols as an array.
+        // A single string is one subprotocol only.
+        let protocols: js_sys::Array = protocols
+            .iter()
+            .map(|protocol| wasm_bindgen::JsValue::from_str(protocol))
+            .collect();
+        match web_sys::WebSocket::new_with_str_sequence(url, &protocols) {
             Err(_err) => Err(crate::Error::Url(
                 crate::error::UrlError::UnsupportedUrlScheme,
             )),
